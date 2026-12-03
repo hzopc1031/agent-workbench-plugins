@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "id": "pht",
+  "name": "潜在热点话题",
+  "version": "0.2.0",
+  "description": "筛选正在上升的 AI 和科技话题，读取公开素材，并在本机保存与登记稿件。",
+  "engines": {
+    "workbench": ">=1"
+  },
+  "package": {
+    "root": ".",
+    "files": [
+      "plugin.json",
+      "agent-plugin/pht_tool.py",
+      "hot_topics.py",
+      "prepare_post.py",
+      "shortlist.py",
+      "review_pool.py",
+      "run.cmd",
+      "run_all.cmd",
+      "config.json",
+      "tools/check_copy.py"
+    ]
+  },
+  "command": {
+    "program": "python",
+    "args": [
+      "${packageRoot}/agent-plugin/pht_tool.py"
+    ],
+    "cwd": "${packageRoot}"
+  },
+  "env": [
+    "PATH",
+    "SystemRoot",
+    "SystemDrive",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "COMSPEC",
+    "PATHEXT",
+    "WINDIR",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY"
+  ],
+  "tools": [
+    {
+      "id": "pht.run",
+      "name": "潜在热点话题 · 采集并初筛",
+      "description": "运行 run_all.cmd：采集公开来源、打分、程序初筛 3～5 条并生成素材包。输出供 AI 拍板的初筛摘要。不发帖，不登录。",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "string",
+          "required": true,
+          "description": "ok | insufficient（候选不足，文件仍已写出）"
+        },
+        {
+          "name": "exitCode",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "digest",
+          "type": "string",
+          "required": true,
+          "maxChars": 20000,
+          "description": "初筛清单摘要，供 AI 拍板"
+        },
+        {
+          "name": "generatedAt",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "candidateCount",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "shortlistFile",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "timeoutMs": 900000,
+      "concurrency": 1,
+      "sideEffect": "local-write",
+      "permissions": {
+        "read": [
+          "${packageRoot}"
+        ],
+        "write": [
+          "${packageRoot}/output",
+          "${packageRoot}/data",
+          "${packageRoot}/logs"
+        ],
+        "network": {
+          "hosts": [
+            "*"
+          ],
+          "note": "采集访问 GitHub、Hacker News、Hugging Face、Reddit 等公开站点；宿主不强制网络白名单（声明 + 事后检查，不做子进程沙箱）"
+        },
+        "spawn": [
+          "cmd.exe",
+          "python"
+        ]
+      }
+    },
+    {
+      "id": "pht.pack",
+      "name": "潜在热点话题 · 读取素材包",
+      "description": "按 topic_id 读取最近一次初筛里该话题的素材包（素材.md）。只读。",
+      "inputs": [
+        {
+          "name": "topic_id",
+          "type": "string",
+          "required": true,
+          "maxChars": 300,
+          "source": "any",
+          "description": "必须是最近一次初筛 candidates 里的 topic_id"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "topicId",
+          "type": "string",
+          "required": true,
+          "description": "经程序核对的 topic_id"
+        },
+        {
+          "name": "topicName",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "packDir",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "material",
+          "type": "string",
+          "required": true,
+          "maxChars": 30000
+        }
+      ],
+      "timeoutMs": 60000,
+      "sideEffect": "none",
+      "permissions": {
+        "read": [
+          "${packageRoot}/output"
+        ],
+        "write": [],
+        "network": {
+          "hosts": []
+        },
+        "spawn": []
+      }
+    },
+    {
+      "id": "pht.save-draft",
+      "name": "潜在热点话题 · 保存草稿并登记已写",
+      "description": "把 AI 写好的 X 草稿和选题理由写进该话题素材包，跑文案体检，生成预填链接，通过后登记「已写过」。不发帖，不投递。",
+      "inputs": [
+        {
+          "name": "topic_id",
+          "type": "string",
+          "required": true,
+          "maxChars": 300,
+          "source": "tool",
+          "description": "决定写入哪个素材包，必须由工具节点（pht.pack 的 topicId）绑定，不接受模型直接给出"
+        },
+        {
+          "name": "rationale",
+          "type": "string",
+          "required": true,
+          "maxChars": 8000,
+          "source": "any",
+          "description": "选题理由.md 正文"
+        },
+        {
+          "name": "manuscript",
+          "type": "string",
+          "required": true,
+          "maxChars": 8000,
+          "source": "any",
+          "description": "X 草稿正文，首行为标题"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "status",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "packDir",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "draftFile",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "rationaleFile",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "intentUrl",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "checkResult",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "markWrittenExit",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "timeoutMs": 120000,
+      "sideEffect": "local-write",
+      "idempotency": {
+        "key": [
+          "topic_id",
+          "sha256(manuscript)"
+        ]
+      },
+      "permissions": {
+        "read": [
+          "${packageRoot}/output",
+          "D:/AIInfra/publish-jobs/_tools"
+        ],
+        "write": [
+          "${packageRoot}/output/posts",
+          "${packageRoot}/data",
+          "${packageRoot}/logs"
+        ],
+        "network": {
+          "hosts": []
+        },
+        "spawn": [
+          "python"
+        ]
+      }
+    }
+  ]
+}

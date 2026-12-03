@@ -1,0 +1,11 @@
+**/.local/
+**/config.local.json
+**/data/
+**/output/
+**/logs/
+**/__pycache__/
+**/*.pyc
+**/*.sqlite*
+**/*.db*
+**/.env*
+**/node_modules/

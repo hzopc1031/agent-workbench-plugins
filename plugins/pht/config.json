@@ -1,0 +1,386 @@
+{
+  "_说明": "潜在热点话题打分配置。改数值即可调规则，无需改代码。",
+  "http": {
+    "timeout_seconds": 20,
+    "user_agent": "potential-hot-topics/0.1 (read-only public research; Windows desktop)",
+    "proxy": "auto",
+    "_proxy说明": "auto=读取系统代理环境变量；none=直连。可将配置复制为 config.local.json 并按需修改。"
+  },
+  "sources": {
+    "github": {
+      "enabled": true,
+      "created_within_days": 7,
+      "per_page": 50,
+      "queries": [
+        "created:>={since} stars:>=30",
+        "llm created:>={since} stars:>=10",
+        "agent created:>={since} stars:>=10",
+        "mcp created:>={since} stars:>=10"
+      ]
+    },
+    "hackernews": {
+      "enabled": true,
+      "lookback_hours": 36,
+      "min_points": 8,
+      "hits_per_page": 200,
+      "include_front_page": true
+    },
+    "huggingface": {
+      "enabled": true,
+      "models_limit": 40,
+      "spaces_limit": 25
+    },
+    "reddit": {
+      "enabled": true,
+      "subreddits": [
+        "LocalLLaMA",
+        "MachineLearning",
+        "singularity"
+      ],
+      "limit": 25,
+      "rss_fallback": true,
+      "_说明": "rising.json 被 403 时尝试官方公开 RSS（/r/<sub>/.rss）；仍失败就跳过，不绕过封锁。RSS 无分数，只用于跨平台合并和素材。"
+    },
+    "x": {
+      "enabled": false,
+      "_说明": "X 来源待接入：程序内没有 X API token，不读取任何私密凭据。"
+    }
+  },
+  "velocity": {
+    "min_interval_minutes": 3,
+    "min_age_hours": 0.5,
+    "_说明": "与上一次快照间隔至少 min_interval_minutes 才算实测增速；否则用 当前总量÷发布时长 估算。min_age_hours 防止刚发布的内容除以极小时长。",
+    "full_trust_interval_minutes": 30,
+    "acceleration_min_delta": 3,
+    "_说明2": "间隔短于 full_trust_interval_minutes 时，打分用的增速=实测×w+平均×(1−w)，w=间隔/该值，避免几分钟内 +1 被放大成每小时几十；加速加分要求本次增量≥acceleration_min_delta。"
+  },
+  "scoring": {
+    "velocity_max_points": 50,
+    "velocity_cap_ratio": 1.5,
+    "reference_velocity": {
+      "github": 20,
+      "hackernews": 30,
+      "hf_model": 6,
+      "hf_space": 4,
+      "reddit": 20
+    },
+    "source_weight": {
+      "github": 1.0,
+      "hackernews": 0.9,
+      "hf_model": 1.0,
+      "hf_space": 0.85,
+      "reddit": 0.9
+    },
+    "cross_platform_bonus_per_extra": 15,
+    "ai_keyword_bonus": 10,
+    "fresh_bonus": {
+      "24": 8,
+      "72": 4
+    },
+    "acceleration_bonus": 8,
+    "acceleration_ratio": 1.5,
+    "already_hot": {
+      "_说明": "超过 hard 扣 hard_penalty（已经爆了，不算潜在）；超过 soft 扣 soft_penalty",
+      "github": {
+        "soft": 3000,
+        "hard": 10000
+      },
+      "hackernews": {
+        "soft": 300,
+        "hard": 600
+      },
+      "hf_model": {
+        "soft": 1500,
+        "hard": 3000
+      },
+      "hf_space": {
+        "soft": 800,
+        "hard": 1500
+      },
+      "reddit": {
+        "soft": 1000,
+        "hard": 3000
+      },
+      "soft_penalty": 10,
+      "hard_penalty": 25
+    },
+    "ai_bonus_sources": [
+      "hf_model",
+      "hf_space"
+    ],
+    "non_ai_discussion_factor": 0.85,
+    "_说明": "non_ai_discussion_factor：HN/Reddit 上与 AI 无关的话题，增速分乘以该系数（科技方向以 AI 为主）",
+    "require_ai": true,
+    "_说明require_ai": "true：与 AI 无关的话题直接不进候选清单（Liu 2026-12-01 要求），只在 JSON 的 excluded_non_ai_count 里计数"
+  },
+  "ai_keywords": [
+    "ai",
+    "llm",
+    "gpt",
+    "agent",
+    "agentic",
+    "openai",
+    "anthropic",
+    "claude",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "llama",
+    "mistral",
+    "diffusion",
+    "transformer",
+    "rag",
+    "mcp",
+    "inference",
+    "fine-tun",
+    "lora",
+    "embedding",
+    "multimodal",
+    "vision-language",
+    "text-to",
+    "tts",
+    "asr",
+    "neural",
+    "machine learning",
+    "deep learning",
+    "copilot",
+    "chatbot",
+    "prompt",
+    "gguf",
+    "vllm",
+    "reasoning",
+    "人工智能",
+    "大模型",
+    "智能体",
+    "language model",
+    "foundation model",
+    "ai model",
+    "robotics",
+    "text-to-speech"
+  ],
+  "type_rules": {
+    "discussion_keywords": [
+      "ask hn",
+      "why ",
+      "vs ",
+      "versus",
+      "debate",
+      "controvers",
+      "ban",
+      "lawsuit",
+      "sue",
+      "sued",
+      "backlash",
+      "criticism",
+      "harmful",
+      "dangerous",
+      "should ",
+      "is dead",
+      "considered harmful",
+      "scam",
+      "fraud",
+      "layoff",
+      "regulat",
+      "?"
+    ],
+    "discussion_comment_ratio": 1.0,
+    "discussion_min_comments": 30,
+    "hands_on_keywords": [
+      "show hn",
+      "open source",
+      "open-source",
+      "github.com",
+      "huggingface.co",
+      "release",
+      "released",
+      "library",
+      "framework",
+      "tool",
+      "cli",
+      "sdk",
+      "model",
+      "weights",
+      "self-host",
+      "local",
+      "plugin",
+      "extension"
+    ],
+    "news_keywords": [
+      "raises",
+      "funding",
+      "acquire",
+      "acquisition",
+      "launch",
+      "announce",
+      "policy",
+      "report",
+      "ipo",
+      "valuation",
+      "partnership",
+      "billion",
+      "million"
+    ],
+    "research_keywords": [
+      "pdf",
+      "arxiv",
+      "paper",
+      "research",
+      "study",
+      "theorem",
+      "proof",
+      "preprint",
+      "benchmark results",
+      "we show",
+      "lattice"
+    ],
+    "_说明research": "论文/研究：只来自讨论平台（HN/Reddit）的话题若含这些词或链接到 .pdf/arxiv，归解读型，不因链接在 github 就算实操型"
+  },
+  "merge": {
+    "min_name_length": 5,
+    "name_stoplist": [
+      "awesome",
+      "agent",
+      "agents",
+      "model",
+      "models",
+      "server",
+      "client",
+      "python",
+      "react",
+      "demo",
+      "example",
+      "examples",
+      "project",
+      "tools",
+      "skills",
+      "claude",
+      "openai",
+      "gemini",
+      "llama",
+      "qwen",
+      "deepseek",
+      "chatgpt",
+      "notes",
+      "learn",
+      "course",
+      "docs",
+      "github",
+      "linux",
+      "rust",
+      "golang",
+      "typescript",
+      "android",
+      "about",
+      "where",
+      "there",
+      "their",
+      "which",
+      "would",
+      "could",
+      "these",
+      "those",
+      "other",
+      "first",
+      "using",
+      "build",
+      "world",
+      "years",
+      "people",
+      "after",
+      "today",
+      "release"
+    ],
+    "title_match_min_plain_length": 10,
+    "_说明": "讨论帖标题与项目名的匹配，只用含数字/连字符等或长度≥title_match_min_plain_length的名字，防止 uncensored 这类普通词误合并"
+  },
+  "output": {
+    "top_n": 15,
+    "pool_n": 30
+  },
+  "spam_filter": {
+    "enabled": true,
+    "min_words": 6,
+    "unique_ratio_below": 0.5,
+    "_说明": "GitHub 描述中重复词比例过高（疑似 SEO 刷量）的仓库直接剔除"
+  },
+  "offtopic": {
+    "_说明": "游戏外挂/破解/免费下载类仓库常见刷星引流，扣分",
+    "keywords": [
+      "cheat",
+      "crack",
+      "cracked",
+      "keygen",
+      "free download",
+      "game-mod",
+      "modding",
+      "fortnite",
+      "roblox",
+      "minecraft",
+      "gta",
+      "valorant",
+      "pubg",
+      "aimbot",
+      "executor",
+      "unlocker",
+      "activator",
+      "free windows"
+    ],
+    "penalty": 20,
+    "regex": [
+      "^free\\b.*\\bwindows\\b",
+      "\\bfor windows\\b.*\\bfree\\b"
+    ]
+  },
+  "derivative_filter": {
+    "_说明": "过滤热门模型的衍生/微调/量化/适配版：HF tags 里有 base_model:* 且原模型作者与发布者不同，或名字含下列词。原作者官方发布保留。",
+    "enabled": true,
+    "name_keywords": [
+      "finetune",
+      "fine-tune",
+      "fine-tuned",
+      "ft-",
+      "-ft",
+      "lora",
+      "qlora",
+      "merge",
+      "merged",
+      "adapted",
+      "adapter",
+      "abliterated",
+      "uncensored",
+      "distill",
+      "-tweet",
+      "gguf",
+      "awq",
+      "gptq",
+      "exl2",
+      "mlx",
+      "-4bit",
+      "-8bit",
+      "quant"
+    ],
+    "base_model_tag_prefix": "base_model:"
+  },
+  "shortlist": {
+    "_说明": "程序初筛：从 output/latest.json 的 pool（分数前 pool_n）里按分数选 size_max 条，最少 size_min 条。硬规则见 README。",
+    "size_min": 3,
+    "size_max": 5,
+    "pool_n": 30,
+    "written_cooldown_days": 30,
+    "pack_cooldown_days": 3,
+    "_cooldown说明": "written=AI 已选中写过的话题，冷却 written_cooldown_days 天；pack=只出过素材包的，冷却 pack_cooldown_days 天（同一天多次运行不至于重复出同几条）",
+    "min_readable_comments": 3,
+    "min_doc_chars": 400,
+    "_资料说明": "素材要么有 ≥min_readable_comments 条可读评论（正文≥40字），要么资料（README/模型卡/原文页/发帖人正文）≥min_doc_chars 字，否则剔除",
+    "min_score": 40,
+    "max_per_type": {
+      "实操型": 2,
+      "解读型": 3,
+      "讨论型": 1
+    },
+    "comments_per_topic": 12,
+    "max_age_days": 14,
+    "_已爆说明": "score_notes 含「已爆」的话题（总量超过 scoring.already_hot.hard）一律不入选；所有条目都超过 max_age_days 天的不入选（不算刚冒头）",
+    "_max_per_type说明": "每种类型最多入选几条；讨论型最多 1 条（偏重实操型和解读型），实操型 2 条（避免全是没人评论的 HF 模型），解读型 3 条。入选数不足 size_min 时放宽类型限制。"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "replace-with-workflow-id": {
+    "nodeId": "replace-with-delivery-node-id",
+    "column": "replace-with-existing-column",
+    "mode": "draft",
+    "rule": "replace-with-existing-rule-name",
+    "times": [
+      "09:00"
+    ],
+    "timezone": "Asia/Shanghai",
+    "keyPrefix": "example:",
+    "slotPrefix": "example:",
+    "jobs": "example-jobs",
+    "activationFile": "activation.json",
+    "checkFiles": [
+      "example-jobs/history.json"
+    ],
+    "handle": "replace-with-existing-x-handle"
+  }
+}
