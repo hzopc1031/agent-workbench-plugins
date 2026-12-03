@@ -6,6 +6,7 @@ Agent 工作台的外部工具插件。每个插件有自己的清单、执行�
 | --- | --- | --- |
 | 潜在热点话题 | `pht.run`、`pht.pack`、`pht.save-draft` | [插件说明](plugins/pht/README.md) |
 | 麦田栏目交稿 | `editorial.deliver` | [插件说明](plugins/editorial/README.md) |
+| 微信 ClawBot 通知 | `clawbot.notify` | [插件说明](plugins/clawbot/README.md) |
 
 在工作台「插件管理」选「登记插件」，填入插件 `plugin.json` 的本机绝对路径并确认预览。插件 ID 保持兼容。重新登记同名插件会切换到新位置，切换前先核对在用工作流、迁移本机状态并做隔离验收。插件和工作台的 Git 仓库分别维护。
 

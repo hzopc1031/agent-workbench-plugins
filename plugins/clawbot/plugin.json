@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "clawbot",
+  "name": "微信 ClawBot 通知",
+  "version": "0.1.0",
+  "description": "把 X 原帖、精选评论与拟回复加入本机通知队列。后台直连腾讯 iLink。",
+  "package": {
+    "root": ".",
+    "files": ["plugin.json","src/plugin.mjs","src/message.mjs","src/state.mjs","src/weixin.mjs","src/worker.mjs","src/bind.mjs","src/qr.mjs","src/clawbot.mjs"]
+  },
+  "command": { "program": "node", "args": ["${packageRoot}/src/plugin.mjs"], "cwd": "${packageRoot}" },
+  "tools": [
+    {
+      "id": "clawbot.notify",
+      "name": "微信 ClawBot · 通知 X 原帖",
+      "description": "定时流程将通知留给已绑定的微信账号。手动运行预览。",
+      "sideEffect": "local-write",
+      "timeoutMs": 10000,
+      "inputs": [
+        { "name": "notice", "type": "json", "required": true, "description": "结构化通知对象，字段 sourceUrl、title、summary、comments（0–3 条，含 author、summary、url）、replyDraft。" }
+      ],
+      "outputs": [
+        { "name": "state", "type": "string", "required": true },
+        { "name": "noticeId", "type": "string", "required": true },
+        { "name": "duplicate", "type": "string", "required": true }
+      ],
+      "permissions": { "read": ["${packageRoot}/.local"], "write": ["${packageRoot}/.local"], "network": { "hosts": [] }, "spawn": [] }
+    }
+  ]
+}

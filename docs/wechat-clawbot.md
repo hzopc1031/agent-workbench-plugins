@@ -12,7 +12,7 @@
 
 官方协议说明，回复时应回传入站消息中的会话令牌。公开协议未给出直连发送的统一时限与额度，也没有保证缺少令牌时服务器会接受。签收前区分「接口接受」和「手机确认收到」。已绑定后分别实测刚聊过、长时间未互动和重启后是否能主动通知。接口拒绝或送达未知时保留待查看内容，等下一次正常会话再提供给用户。
 
-目前只完成技术评估，未绑定真实账号或发测试消息。
+第一版已实现，见 [微信 ClawBot 插件](../plugins/clawbot/README.md)。真实微信账号绑定与手机端送达另行验收。
 
 - [腾讯微信 ClawBot 插件](https://github.com/Tencent/openclaw-weixin)
 - [腾讯扫码绑定和消息协议](https://github.com/Tencent/openclaw-weixin/blob/main/docs/protocol.md)
