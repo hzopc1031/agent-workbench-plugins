@@ -69,11 +69,11 @@ export function openClawStore(file = path.join(stateDir, 'clawbot.sqlite')) {
         write('session', session);
       });
     },
-    enqueue(source, text, now = Date.now()) {
+    enqueue(key, text, now = Date.now()) {
       const id = 'awb-' + randomUUID();
       db.prepare("INSERT INTO outbox(id,source_id,text,state,created_at,updated_at) VALUES (?,?,?,'queued',?,?) ON CONFLICT(source_id) DO NOTHING")
-        .run(id, source, text, now, now);
-      const item = db.prepare('SELECT id,state FROM outbox WHERE source_id=?').get(source);
+        .run(id, key, text, now, now);
+      const item = db.prepare('SELECT id,state FROM outbox WHERE source_id=?').get(key);
       return { ...item, duplicate: item.id !== id };
     },
     lease(owner, now = Date.now()) {

@@ -1,5 +1,6 @@
 import { openClawStore } from './state.mjs';
 import { notification } from './message.mjs';
+import { randomUUID } from 'node:crypto';
 
 let store;
 try {
@@ -12,15 +13,15 @@ try {
   }
   const request = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if (request.protocol !== 1 || request.tool !== 'clawbot.notify') throw Error('插件调用格式无效');
-  const data = notification(request.inputs?.notice);
-  store = openClawStore();
+  const data = notification(request.inputs, request.runId);
   if (!request.placement?.schedule?.at) {
     console.log(JSON.stringify({ ok: true, text: '手动预览，未加入微信队列。\n\n'+data.text,
       fields: { state: 'preview', noticeId: '', duplicate: 'false' } }));
   } else {
-    const item = store.enqueue(data.id, data.text);
+    store = openClawStore();
+    const item = store.enqueue(data.key ?? 'notification:' + randomUUID(), data.text);
     const info = store.overview();
-    const text = item.duplicate ? '同一原帖已有微信通知记录，沿用原编号。'
+    const text = item.duplicate ? '相同去重键已有通知记录，沿用原编号。'
       : info.bound && info.running ? '已加入微信通知队列，等待接口回执。'
       : '已在本地保留通知，等待绑定或启动 ClawBot。';
     console.log(JSON.stringify({ ok: true, text, fields: { state: item.state, noticeId: item.id, duplicate: String(item.duplicate) } }));

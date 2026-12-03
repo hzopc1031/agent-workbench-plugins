@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "clawbot",
   "name": "微信 ClawBot 通知",
-  "version": "0.1.0",
-  "description": "把 X 原帖、精选评论与拟回复加入本机通知队列。后台直连腾讯 iLink。",
+  "version": "0.2.0",
+  "description": "将文本通知发送到已绑定的微信账号，内容和发送时机由调用的工作流决定。",
   "package": {
     "root": ".",
     "files": ["plugin.json","src/plugin.mjs","src/message.mjs","src/state.mjs","src/weixin.mjs","src/worker.mjs","src/bind.mjs","src/qr.mjs","src/clawbot.mjs"]
@@ -12,12 +12,13 @@
   "tools": [
     {
       "id": "clawbot.notify",
-      "name": "微信 ClawBot · 通知 X 原帖",
-      "description": "定时流程将通知留给已绑定的微信账号。手动运行预览。",
+      "name": "发送微信通知",
+      "description": "定时运行时将消息加入微信通知队列。手动运行仅预览。",
       "sideEffect": "local-write",
       "timeoutMs": 10000,
       "inputs": [
-        { "name": "notice", "type": "json", "required": true, "description": "结构化通知对象，字段 sourceUrl、title、summary、comments（0–3 条，含 author、summary、url）、replyDraft。" }
+        { "name": "text", "type": "string", "required": true, "description": "要发送的文本，支持多行，最多 2000 个字符。" },
+        { "name": "dedupeKey", "type": "string", "required": false, "description": "可选。相同键沿用原通知回执，适合让同一事件在不同运行中只发送一次。" }
       ],
       "outputs": [
         { "name": "state", "type": "string", "required": true },

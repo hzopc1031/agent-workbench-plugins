@@ -22,9 +22,6 @@ function fixture(t) {
   t.after(() => { store.close(); rmSync(dir, { recursive: true, force: true }); });
   return { store, file };
 }
-const source = { sourceUrl: 'https://twitter.com/author/status/1234?s=20', title: '原帖',
-  summary: '值得关注的变化', comments: [{ author: '某位读者', summary: '具体反馈', url: 'https://x.com/other/status/567' }],
-  replyDraft: '能分享测试条件吗？' };
 const disposition = store => store.overview().recent.map(r => [r.source_id,r.state]);
 
 test('扫码请求官方服务，绑定时只接受受支持的腾讯地址和本人账号', async t => {
@@ -53,18 +50,30 @@ test('扫码请求官方服务，绑定时只接受受支持的腾讯地址和�
   assert.equal(JSON.stringify(store.overview()).includes(account.token),false);
 });
 
-test('成稿只接受原帖与独立评论链接，按数字帖子 ID 跨 Bot 去重', t => {
+test('通用通知保留多行正文和不同网站的链接', () => {
+  const text = '备份已完成。\n工作报告 https://example.org/reports/backup';
+  assert.deepEqual(notification({ text: text.replace('\n', '\r\n') }), { text, key: undefined });
+  assert.equal(notification({ text: '完成 ✅' }).text, '完成 ✅');
+  assert.throws(() => notification({ text: '   ' }), /文本长度/);
+  assert.throws(() => notification({ text: '字'.repeat(2001) }), /2000/);
+  assert.throws(() => notification({ text, dedupeKey: 'broken\nkey' }), /单行文本/);
+});
+
+test('业务键可跨轮次去重，默认按节点轮次去重，旧队列保持可读', t => {
   const { store } = fixture(t);
-  const parsed = notification(source);
-  const canonical = notification({...source,sourceUrl:'https://x.com/i/web/status/1234'});
-  assert.equal(parsed.id,canonical.id);
-  assert.match(parsed.text,/^X 原帖提醒.*\n\nhttps:\/\/x\.com\/author\/status\/1234/);
-  assert.match(parsed.text,/拟回复（请自行决定是否发送）/);
-  assert.throws(() => notification({...source,sourceUrl:'https://x.com@evil.test/author/status/1'}));
-  assert.throws(() => notification({...source,comments:[{...source.comments[0],url:source.sourceUrl}]}));
-  const first=store.enqueue(parsed.id, parsed.text), same=store.enqueue(canonical.id,canonical.text);
+  const legacy = store.enqueue('1234', '旧版留下的通知');
+  const notice = { text: '备份完成', dedupeKey: '1234' };
+  const parsed = notification(notice, 'run-1:step-a');
+  const canonical = notification({ ...notice, text: '重复触发时的内容' }, 'run-2:step-a');
+  const first = store.enqueue(parsed.key, parsed.text);
+  const same = store.enqueue(canonical.key, canonical.text);
   assert.equal(first.id, same.id);
   assert.equal(same.duplicate, true);
+  assert.notEqual(first.id, legacy.id);
+  assert.ok(store.overview().recent.some(item => item.id === legacy.id && item.state === 'queued'));
+  const automaticKey = notification({ text: notice.text }, 'run-1:step-a').key;
+  assert.equal(automaticKey, notification({ text: '重试的文案' }, 'run-1:step-a').key);
+  assert.notEqual(automaticKey, notification({ text: notice.text }, 'run-1:step-b').key);
 });
 
 test('没有本人会话时保留待发，发送后只记录接口接受', async t => {
