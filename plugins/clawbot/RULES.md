@@ -16,6 +16,13 @@ https://x.com/compose/post/unsent/drafts
 2. 第二行：稿件的标题，最多 36 个字，超出的加「…」。
 3. 第三行：X 草稿箱链接 `https://x.com/compose/post/unsent/drafts`。
 
+有回复来源原帖时（定稿带 `sourceReply`），后面再跟两条短链：
+
+```
+原帖 https://is.gd/xxxxxx
+回复 https://is.gd/yyyyyy
+```
+
 不省第一行，不写内部编号（例如「麦田稿件：一串编号」），不把第三行换成别的内容。
 
 ## 怎么拼这三行
