@@ -6,7 +6,7 @@
   "description": "将文本通知发送到已绑定的微信账号，内容和发送时机由调用的工作流决定。",
   "package": {
     "root": ".",
-    "files": ["plugin.json","src/plugin.mjs","src/message.mjs","src/state.mjs","src/weixin.mjs","src/worker.mjs","src/bind.mjs","src/qr.mjs","src/clawbot.mjs"]
+    "files": ["plugin.json","RULES.md","src/plugin.mjs","src/message.mjs","src/state.mjs","src/weixin.mjs","src/worker.mjs","src/bind.mjs","src/qr.mjs","src/clawbot.mjs"]
   },
   "command": { "program": "node", "args": ["${packageRoot}/src/plugin.mjs"], "cwd": "${packageRoot}" },
   "tools": [
